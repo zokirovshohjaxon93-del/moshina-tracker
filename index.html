@@ -578,6 +578,9 @@ a.btn{text-decoration:none;color:inherit}
 /* ===== v15 Bento ===== */
 #tab-home[data-layout="bento"] #heroCard,#tab-home[data-layout="bento"] #todayCard,#tab-home[data-layout="bento"] #tankCard,#tab-home[data-layout="bento"] .qa,#tab-home[data-layout="bento"] #monthCard,#tab-home[data-layout="bento"] #planCard,#tab-home[data-layout="bento"] #moneyCard{display:none}
 .bento{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.cseg{display:flex;gap:3px;background:var(--surface2);border-radius:11px;padding:3px;margin:8px 0 6px}.cseg button{flex:1 1 0;min-width:0;border:0;background:none;color:var(--muted);font-family:inherit;font-weight:700;font-size:11px;line-height:1;padding:7px 0;border-radius:8px;white-space:nowrap;overflow:hidden;letter-spacing:-.2px}
+.cseg button.on{background:var(--surface);color:var(--head);box-shadow:0 1px 3px rgba(0,0,0,.12)}.bt.bcard .cseg{margin:8px -4px 0;gap:1px;padding:2px}.bt.bcard>div[data-qa]{cursor:pointer}
+.kv.sub2 span{padding-left:6px;font-size:13.5px}.kv.sub2 b{font-size:14px}
 .bt{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:var(--shadow);min-width:0;text-align:left;color:var(--ink)}
 .bt .l{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}.bt .l .ic{width:16px;height:16px;color:var(--blue)}
 .bt .v{font:800 24px var(--num);letter-spacing:-.4px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--head)}.bt .v small{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:0}
@@ -842,8 +845,12 @@ html.noanim *,html.noanim *::before,html.noanim *::after{animation:none!importan
         </div>
         <div class="f"><label for="mAvDate">Avans otchot sanasi</label><input id="mAvDate"></div>
         <div class="row2">
-          <div class="f"><label for="mS0">Oy boshidagi saldo</label><input id="mS0" inputmode="decimal"></div>
-          <div class="f"><label for="mInc">Prixod (kelgan pul)</label><input id="mInc" inputmode="decimal" placeholder="0"></div>
+          <div class="f"><label for="mS0" id="mS0L">Oy boshidagi saldo</label><input id="mS0" inputmode="decimal"></div>
+          <div class="f"><label for="mInc" id="mIncL">Prixod (kelgan pul)</label><input id="mInc" inputmode="decimal" placeholder="0"></div>
+        </div>
+        <div class="row2" id="cardBRow" hidden>
+          <div class="f"><label for="mS0b">Benzin kartasi: oy boshi</label><input id="mS0b" inputmode="decimal"></div>
+          <div class="f"><label for="mIncB">Benzin kartasi: prixod</label><input id="mIncB" inputmode="decimal" placeholder="0"></div>
         </div>
         <div class="hint" id="saldoHint"></div>
         <div id="tankMonth"></div>
@@ -925,7 +932,9 @@ html.noanim *,html.noanim *::before,html.noanim *::after{animation:none!importan
         <p class="hint">PDF, rasm, chop etish va Word'da shu matn chiqadi.</p>
       </details>
       <div class="f"><label for="c_org">Tashkilot (avans otchotda)</label><input id="c_org" data-cfg="org"></div>
-      <div class="f"><label for="c_card">Korporativ karta raqami</label><input id="c_card" data-cfg="card" inputmode="numeric"></div>
+      <div class="f"><label for="c_cards">Yoqilg'i kartalari</label><select id="c_cards" data-cfg="cards"><option value="two">Ikkita: metan kartasi va benzin kartasi alohida</option><option value="one">Bitta karta (metan ham benzin ham)</option></select></div>
+      <div class="f"><label for="c_card" id="c_cardL">Korporativ karta raqami</label><input id="c_card" data-cfg="card" inputmode="numeric"></div>
+      <div class="f" id="c_cardBF"><label for="c_cardB">Benzin kartasi raqami</label><input id="c_cardB" data-cfg="cardB" inputmode="numeric"></div>
       <div class="f"><label for="c_cardHolder">Karta bo'yicha mas'ul (F.I.O.)</label><input id="c_cardHolder" data-cfg="cardHolder"></div>
       <div class="row2">
         <div class="f"><label for="c_purpose">Xarajat nomi</label><input id="c_purpose" data-cfg="purpose"></div>
@@ -1314,16 +1323,16 @@ window.addEventListener('unhandledrejection',e=>{const r=e.reason;logErr('Promis
 const LS_DATA='mh4',LS_OLD='mhv3',LS_OLD_PROF='carProfile',LS_TOK='mh_gh_token',LS_GIST='mh_gist_id',
       LS_DIRTY='mh4_dirty',LS_THEME='theme',LS_TGT='tgT',LS_TGC='tgC',LS_AIKEY='mh_ai_key',
       LS_TGAUTO='mh_tg_auto',LS_TGPH='mh_tg_photos',LS_TGLAST='mh_tg_last',LS_BKLAST='mh_bk_last',LS_DISMISS='mh_dismiss';
-const APP_VERSION='16.7';
+const APP_VERSION='16.8';
 const APP_DATE='2026-10-05';
 const LS_LASTSYNC='mh_last_sync';
 const GIST_FILE='mashina_data.json';
 const DEF_CFG={car:'',plate:'',fuelType:'Метан',driver:'',driverFull:'',director:'Насриев Ф.А.',accountant:'Галимова М.А.',
-  org:'ИП ООО BARAKA DORI FARM',card:'',cardHolder:'',purpose:'Метан газ',holiday:'ПРАЗДНИК',norm:9,tOut:'07:00',tIn:'19:00',
+  org:'ИП ООО BARAKA DORI FARM',card:'',cardB:'',cards:'two',cardView:'all',cardHolder:'',purpose:'Метан газ',holiday:'ПРАЗДНИК',norm:9,tOut:'07:00',tIn:'19:00',
   price:5700,priceB:9500,normB:8.3,bGrade:'91',bScript:'cyr',avSplit:'one',fuelPer:[],lowBal:100000,layout:'classic',mapType:'map',pois:[],places:{},homeLoc:null,pUnit:'bar',lh1:"MAS’ULIYATI CHEKLANGAN JAMIYATI SHAKLIDAGI",lh2:"“BARAKA DORI FARM”",lh3:"XORIJIY KORXONASI",lhA1:"100022, г.Ташкент, Яккасарайский район, ул. Кичик Халка Йули, 91, тел.: +(99878) 150-97-97, ИНН 303389351",lhA2:"ОКЭД 46460, р/с 2021 4000 0004 8117 1001 в АКБ «Hamkorbank» Чиланзарский региональный ОБУ, МФО 00083",avChecks:true,tankCap:'',tankL:'',pFull:200,persOn:true,persInSum:false,tank:false,ocr:'tess',aiModel:'',maint:[],theme:'',hw:'off',ink:'#1F3D99',adrColor:'#F8CBAD',holFill:true,u:0};
 const ADR_COLORS=['#F8CBAD','#FFE699','#FFF2CC','#C6EFCE','#DDEBF7','#E7E6E6',''];
 const INKS=['#1F3D99','#2648C7','#0B2A6F','#1A1A1A'];
-const AI_MODEL_DEF={gemini:'gemini-flash-latest',claude:'claude-haiku-4-5-20251001'};
+const AI_MODEL_DEF={gemini:'gemini-3.5-flash-lite',claude:'claude-haiku-4-5-20251001'};
 const MN_UZ=['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentyabr','Oktyabr','Noyabr','Dekabr'];
 const MN_UZ_GEN=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentyabr','oktyabr','noyabr','dekabr'];
 const MN_RU=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
@@ -1441,22 +1450,36 @@ function calc(y,m){
   const main=used.has('b')&&(!used.has('f')||tot.b.rash>=tot.f.rash)?'b':'f';
   tRecv=tot[main].recv;tRash=tot[main].rash;
   const spent=fuels.reduce((s,f)=>s+(f.s||0),0);
-  const mr=monthRec(ym);const s0=saldoStart(y,m),inc=num(mr.inc)||0;
-  return{ym,y,m,rows,fuels,tKm:round(tKm,1),tRecv,tRash:round(tRash,2),spent,s0,inc,s1:s0+inc-spent,tankEnd:tank,tankNeg,main,used:[...used],tot,tankBEnd:tankB,
+  const mr=monthRec(ym);let s0,inc,cards=null;
+  if(cards2()){const mk=k=>{const o={s0:cardStart(y,m,k),inc:num(mr[k==='b'?'incB':'inc'])||0,spent:fuels.filter(onCard(k)).reduce((a,f)=>a+(f.s||0),0)};o.s1=o.s0+o.inc-o.spent;return o;};
+    cards={f:mk('f'),b:mk('b')};s0=cards.f.s0+cards.b.s0;inc=cards.f.inc+cards.b.inc;}
+  else{s0=cardStart(y,m,'');inc=num(mr.inc)||0;}
+  return{ym,y,m,rows,fuels,tKm:round(tKm,1),tRecv,tRash:round(tRash,2),spent,s0,inc,s1:s0+inc-spent,cards,tankEnd:tank,tankNeg,main,used:[...used],tot,tankBEnd:tankB,
     unit:fUnit(main),mixed:used.size>1,
     workDays:rows.filter(r=>r.km!=null).length};
 }
 function firstDataYm(){const k=[...Object.keys(D.days),...fuelArr().map(f=>f.d),...Object.keys(D.months||{}).map(x=>x+'-01')].filter(Boolean).sort();return k.length?k[0].slice(0,7):null;}
-function saldoStart(y,m,depth=0){
-  const ym=ymKey(y,m),mr=monthRec(ym);
-  if(mr.s0!=null&&mr.s0!=='')return num(mr.s0)||0;
+/* cards: '' = one card for everything; 'f' = metan card (metan + other expenses); 'b' = benzin card */
+const cards2=()=>cfg().cards!=='one';
+const onCard=k=>f=>k==='b'?f.t==='b':k==='f'?f.t!=='b':true;
+function cardStart(y,m,k,depth=0){
+  const ym=ymKey(y,m),mr=monthRec(ym),S0=k==='b'?'s0b':'s0',IN=k==='b'?'incB':'inc';
+  if(mr[S0]!=null&&mr[S0]!=='')return num(mr[S0])||0;
   if(depth>36)return 0;
   const p=prevYm(y,m),pym=ymKey(p.y,p.m),fd=firstDataYm();
   if(!fd||pym<fd)return 0;            // nothing recorded before: start from 0
-  if(!monthHasData(pym))return saldoStart(p.y,p.m,depth+1)+(num(monthRec(pym).inc)||0);   // empty month: carry the balance through
-  const spent=fuelArr().filter(f=>f.d.startsWith(pym)).reduce((s,f)=>s+(f.s||0),0);
-  return saldoStart(p.y,p.m,depth+1)+(num(monthRec(pym).inc)||0)-spent;
+  const pin=num(monthRec(pym)[IN])||0;
+  if(!monthHasData(pym))return cardStart(p.y,p.m,k,depth+1)+pin;   // empty month: carry the balance through
+  const spent=fuelArr().filter(f=>f.d.startsWith(pym)&&onCard(k)(f)).reduce((s,f)=>s+(f.s||0),0);
+  return cardStart(p.y,p.m,k,depth+1)+pin-spent;
 }
+function saldoStart(y,m){return cardStart(y,m,cards2()?'f':'');}
+function cardView(){const v=cfg().cardView;return cards2()&&(v==='f'||v==='b')?v:'all';}
+function cardOf(C,v){v=v||cardView();if(!C.cards||v==='all')return{s0:C.s0,inc:C.inc,spent:C.spent,s1:C.s1,v:'all'};return{...C.cards[v],v};}
+const cardLbl=v=>v==='f'?'Metan kartasi':v==='b'?'Benzin kartasi':cards2()?'Ikkala karta':'Karta';
+const cardSeg=()=>cards2()?`<div class="cseg">${[['all','Jami'],['f','Metan'],['b','Benzin']].map(([k,t])=>`<button type="button" data-cardv="${k}" class="${cardView()===k?'on':''}">${t}</button>`).join('')}</div>`:'';
+const mln=v=>Math.abs(v)>=1e6?dec(v/1e6,2,true)+' mln':money(v);
+function cardNo(kind){const c=cfg();if(!cards2())return c.card||'';if(kind==='b')return c.cardB||'';if(kind==='m')return c.card||'';return[c.card,c.cardB].filter(Boolean).join(', ');}
 function tankStart(y,m,depth=0){
   if(!cfg().tank)return null;
   const ym=ymKey(y,m),mr=monthRec(ym);
@@ -1723,6 +1746,7 @@ async function renderInfo(){
 
 /* ======================= CHANGELOG ======================= */
 const CHANGELOG=[
+ {v:'16.8',d:'2026-12-02',items:['Ikki karta: metan kartasi va benzin kartasi alohida hisoblanadi — har birining oy boshi saldosi, prixodi, xarajati va qoldig\'i','Bosh sahifa, Yoqilg\'i va Hujjatlarda “Ikkalasi / Metan / Benzin” tugmasi','Avans otchotda benzin uchun benzin kartasi raqami (Sozlama → Hujjatdagi doimiy ma\'lumotlar)','Tuzatildi: Bento bosh sahifada kartochkalarni bosganda bo\'limga o\'tmasdan “Bosh sahifa: Bento” chiqardi','Tuzatildi: rasm o\'qilmay qoldi — Google eski modellarni (2.5-flash, flash-lite-latest) yopdi. Endi yangi gemini-3.5-flash-lite birinchi (eng tez), keyin 3.1-flash-lite, flash-latest, 3.8-flash','Tuzatildi: “400 Request contains an invalid argument” — yangi modellarga eski “o\'ylashni o\'chirish” buyrug\'i yuborilardi; endi har model o\'z usuli bilan, xato bo\'lsa keyingi modelga o\'tadi']},
  {v:'16.7',d:'2026-11-16',items:['Tuzatildi: Telegram tekshiruvi “xato 400” berardi — bot tekshiruvi bo\'sh so\'rov bilan yuborilardi (mening xatom)']},
  {v:'16.6',d:'2026-11-16',items:['Telegram: “Load failed” o\'rniga aniq sabab (tarmoq o\'tkazmayapti, token noto\'g\'ri, Chat ID noto\'g\'ri, bot bloklangan)','Yuborilmay qolgan rasmlar endi yo\'qolmaydi — internet/Telegram tiklanganda o\'zi yuboriladi (ochilganda, internet qaytganda, har 10 daqiqada)','“Tekshirish” tugmasi avval botni tekshiradi, keyin zaxira va navbatdagi rasmlarni yuboradi']},
  {v:'16.5',d:'2026-11-16',items:['Tuzatildi: benzin litrlari “29,000” emas, “29” bo\'lib yoziladi (putevoy, Word, Excel)','Hujjatlar → Ko\'rinish: bak qoldig\'i ustunlarini “Yozish” yoki “Bo\'sh qoldirish”']},
@@ -1863,8 +1887,8 @@ function realLine(){
 function monthTotals(y,m,upto){
   const C=calc(y,m),lim=upto||99,rows=C.rows.filter(r=>r.d<=lim),ym=ymKey(y,m);
   const fu=C.fuels.filter(f=>+f.d.slice(8)<=lim);
-  const km=rows.reduce((s,r)=>s+(r.km||0),0),rash=rows.reduce((s,r)=>s+(r.rash||0),0),q=fu.filter(f=>f.t==='f').reduce((s,f)=>s+(f.q||0),0),qb=fu.filter(f=>f.t==='b').reduce((s,f)=>s+(f.q||0),0),sum=fu.reduce((s,f)=>s+(f.s||0),0);
-  return{km,rash,q,qb,sum,days:rows.filter(r=>r.km!=null).length,tr:rows.filter(r=>r.tr&&r.st!=='h').length,jv:rows.filter(r=>r.jv&&r.st!=='h').length,hol:rows.filter(r=>r.st==='h').length,has:monthHasData(ym)};
+  const km=rows.reduce((s,r)=>s+(r.km||0),0),rash=rows.reduce((s,r)=>s+(r.rash||0),0),q=fu.filter(f=>f.t==='f').reduce((s,f)=>s+(f.q||0),0),qb=fu.filter(f=>f.t==='b').reduce((s,f)=>s+(f.q||0),0),sum=fu.reduce((s,f)=>s+(f.s||0),0),sumB=fu.filter(f=>f.t==='b').reduce((s,f)=>s+(f.s||0),0);
+  return{km,rash,q,qb,sum,sumB,sumF:sum-sumB,days:rows.filter(r=>r.km!=null).length,tr:rows.filter(r=>r.tr&&r.st!=='h').length,jv:rows.filter(r=>r.jv&&r.st!=='h').length,hol:rows.filter(r=>r.st==='h').length,has:monthHasData(ym)};
 }
 function cmpRow(label,a,b,unit,k,costly){
   if(!b){return`<tr><td>${label}</td><td>${dec(a,k,true)||0} ${unit}</td><td class="hint">—</td></tr>`;}
@@ -1963,14 +1987,15 @@ function renderHome(){
     ${pk&&cfg().persOn!==false?(()=>{const P=personalCost(y,m);return`<div class="kv"><span>Hujjatga kirmagan yurish<br><small class="hint">≈ ${dec(P.q,1,true)} m³ metan · ≈ ${money(P.sum)} so'm</small></span><b>${money(pk)} km</b></div>`;})():''}
     <button class="btn mt" data-qa="days">Kunlar ro'yxati va statistika →</button>`;
   const last=fuelArr().filter(f=>f.t!=='o').sort((a,b)=>b.d.localeCompare(a.d)||(b.c||0)-(a.c||0))[0];
-  const low=num(c.lowBal)||0,isLow=low&&C.s1<low;
-  $('moneyCard').innerHTML=`<h2>${I('card')} Karta va zapravka</h2>
-    <div class="kv"><span>Kartada qoldiq (hisob bo'yicha)</span><b style="color:${C.s1<0||isLow?'var(--red)':'inherit'}">${money(C.s1)} so'm</b></div>
-    <div class="kv"><span>Shu oy sarflandi</span><b>${money(C.spent)||0} so'm</b></div>
+  const low=num(c.lowBal)||0,K=cardOf(C),isLow=low&&(K.v==='all'&&C.cards?Math.min(C.cards.f.s1,C.cards.b.s1):K.s1)<low;
+  $('moneyCard').innerHTML=`<h2>${I('card')} Karta va zapravka</h2>${cardSeg()}
+    <div class="kv"><span>${cardLbl(K.v)}da qoldiq</span><b style="color:${K.s1<0||isLow?'var(--red)':'inherit'}">${money(K.s1)} so'm</b></div>
+    ${K.v==='all'&&C.cards?`<div class="kv sub2"><span>· Metan kartasi</span><b style="color:${C.cards.f.s1<0?'var(--red)':'inherit'}">${money(C.cards.f.s1)} so'm</b></div><div class="kv sub2"><span>· Benzin kartasi</span><b style="color:${C.cards.b.s1<0?'var(--red)':'inherit'}">${money(C.cards.b.s1)} so'm</b></div>`:''}
+    <div class="kv"><span>Shu oy sarflandi</span><b>${money(K.spent)||0} so'm</b></div>
     <div class="kv"><span>Oxirgi zapravka</span><b>${last?`${uzDate(last.d)}<br><span style="font-size:13px;font-weight:500;color:var(--muted)">${dec(last.q,2,true)} m³ · ${money(last.s)} so'm${last.st?' · '+esc(last.st):''}</span>`:'—'}</b></div>
-    ${isLow?`<div class="warn red" style="margin:10px 0 0">${I('alert','sm')} Kartada ${money(C.s1)} so'm qoldi — ${money(low)} so'mdan kam. Avans so'rash vaqti.</div>`:''}
+    ${isLow?`<div class="warn red" style="margin:10px 0 0">${I('alert','sm')} Kartada ${money(K.v==='all'&&C.cards?Math.min(C.cards.f.s1,C.cards.b.s1):K.s1)} so'm qoldi — ${money(low)} so'mdan kam. Avans so'rash vaqti.</div>`:''}
     <div class="row2 mt"><button class="btn small" style="width:100%" data-avreq="uz">${I('note')} Avans so'rash</button><button class="btn small" style="width:100%" data-avreq="ru">${I('note')} Запрос аванса</button></div>
-    ${!C.inc&&C.fuels.length?`<div class="hint mt">Bu oy prixod (kelgan pul) yozilmagan — Hujjatlar bo'limida kiriting, qoldiq to'g'ri chiqadi.</div>`:''}`;
+    ${!K.inc&&C.fuels.length?`<div class="hint mt">Bu oy ${K.v==='all'?'':cardLbl(K.v).toLowerCase()+'ga '}prixod (kelgan pul) yozilmagan — Hujjatlar bo'limida kiriting, qoldiq to'g'ri chiqadi.</div>`:''}`;
   const al=[];const lo=lastOdo();
   let missed=[];if(lo.date){const d=new Date(lo.date+'T00:00');d.setDate(d.getDate()+1);const lim=new Date();lim.setHours(0,0,0,0);lim.setDate(lim.getDate()-1);
     while(d<=lim){const s=ymdLocal(d);if(dayStatus(s)==='w'&&!(dayRec(s)||{}).e)missed.push(s);d.setDate(d.getDate()+1);}}
@@ -2304,13 +2329,16 @@ function renderStations(){
     ${L.slice(0,10).map(x=>`<tr><td>${esc(x.name)}${x.avg&&x.avg===minAvg&&L.length>1?' '+I('tag','sm'):''}</td><td>${x.n}</td><td>${dec(x.q,1,true)}</td><td>${money(x.avg)}</td></tr>`).join('')}</table></div>
     <p class="hint mt">${I('tag','sm')} — o'rtacha eng arzon shoxobcha.</p>`;
 }
+function saldoLines(C,v){const K=cardOf(C,v),L=(t,o)=>`<div class="balance">${t?`<b>${t}:</b> `:''}oy boshi ${money(o.s0)||0} + prixod ${money(o.inc)||0} − xarajat ${money(o.spent)||0} = <b style="color:${o.s1<0?'var(--red)':'inherit'}">${money(o.s1)} so'm</b></div>`;
+  if(K.v==='all'&&C.cards)return L('Metan kartasi',C.cards.f)+L('Benzin kartasi',C.cards.b)+`<div class="balance">Ikkala kartada jami: <b>${money(C.s1)} so'm</b></div>`;
+  return L(C.cards?cardLbl(K.v):'Saldo',K);}
 function renderFuel(){renderForecast();renderPriceCard();
   const C=calc(cur.y,cur.m);
   $('fuelSum').innerHTML=`<div class="stats" style="grid-template-columns:1fr 1fr 1fr">
     <div><b>${C.fuels.length}</b><span>ta chek</span></div>
     <div><b>${dec(C.tRecv,2,true)||0}</b><span>${C.unit==='л'?'l':'m³'}</span></div>
     <div><b>${money(C.spent)||0}</b><span>so'm</span></div></div>
-    <div class="balance">Saldo: oy boshi ${money(C.s0)||0} + prixod ${money(C.inc)||0} − xarajat ${money(C.spent)||0} = <b>${money(C.s1)} so'm</b></div>`;
+    ${cardSeg()}${saldoLines(C)}`;
   renderStations();
   const SV=svcArr().filter(x=>x.d.startsWith(C.ym)&&x.s&&!x.fid);
   $('fuelList').innerHTML=(C.fuels.length||SV.length)?SV.map(x=>`<button class="fl" data-svc="${x.id}"><b>${I('wrench','sm')} ${esc(x.k)}</b><b class="r">${money(x.s)}</b><span>${uzDate(x.d)} · xizmat (avansga kirmagan)</span><span class="r"></span></button>`).join('')+C.fuels.map(f=>
@@ -2603,6 +2631,7 @@ function drawPL(y,m,scale){
 // avans data: kind ''=all, 'm'=metan+other expenses, 'b'=benzin only (when two separate reports)
 function avCalc(y,m,kind){const C=calc(y,m);if(!kind)return C;
   const isB=f=>f.t==='b',fuels=C.fuels.filter(f=>kind==='b'?isB(f):!isB(f)),spent=fuels.reduce((a,f)=>a+(f.s||0),0);
+  if(C.cards){const K=C.cards[kind==='b'?'b':'f'];return{...C,fuels,spent,s0:K.s0,inc:K.inc,s1:K.s0+K.inc-spent};}
   if(kind==='m')return{...C,fuels,spent,s1:C.s0+C.inc-spent};
   const mid=C.s0+C.inc-C.fuels.filter(f=>!isB(f)).reduce((a,f)=>a+(f.s||0),0);return{...C,fuels,spent,s0:mid,inc:0,s1:mid-spent};}
 let docFK='all';
@@ -2621,7 +2650,7 @@ function drawAV(y,m,scale,kind){
   rich(x,F,17,['АВАНСОВЫЙ ОТЧЁТ'],397,54,'center',{u:1});
   rich(x,F,15,['Организация'],L,86);rich(x,F,15,[c.org],L+130,86,'left',{u:1,maxW:R-L-130});
   rich(x,F,15,['АВАНСОВЫЙ ОТЧЕТ № ',mr.av?{t:String(mr.av),b:1,hw:1}:'________________',' от ',{t:avDate(y,m),b:1,hw:1},' года'],L,114,'left',{u:1,maxW:R-L});
-  rich(x,F,15,['ПО КОРПОРАТИВНОЙ ПЛАСТИКОВОЙ КАРТЕ № (написать № карты) ',c.card?{t:c.card,b:1,hw:1}:'____________________'],L,142,'left',{u:1,maxW:R-L});
+  rich(x,F,15,['ПО КОРПОРАТИВНОЙ ПЛАСТИКОВОЙ КАРТЕ № (написать № карты) ',cardNo(kind)?{t:cardNo(kind),b:1,hw:1}:'____________________'],L,142,'left',{u:1,maxW:R-L});
   rich(x,F,15,['ОТВЕТСТВЕННЫЙ ПО КАРТЕ (ФИО) ',c.cardHolder?{t:c.cardHolder,b:1,hw:1}:'______________________________'],L,170,'left',{u:1,maxW:R-L});
   [['Целесообразность произведенного расхода подтверждаю:',206],[`Директор ${c.director}`,234],['____________________',266],['Отчет подтверждаю в сумме:',296],[`Главный бухгалтер ${c.accountant}`,324],['____________________',356]]
     .forEach(([t,yy])=>rich(x,F,15,[t],R,yy,'right',{u:!t.startsWith('_')}));
@@ -2666,7 +2695,10 @@ function renderDocs(){renderFlow();
   if(ae!=='mAvDate'){$('mAvDate').value=mr.avDate||'';$('mAvDate').placeholder=`01.${pad(cur.m)}.${cur.y}`;}
   if(ae!=='mS0'){$('mS0').value=(mr.s0!=null&&mr.s0!=='')?mr.s0:'';$('mS0').placeholder=String(Math.round(C.s0));}
   if(ae!=='mInc')$('mInc').value=mr.inc??'';
-  $('saldoHint').innerHTML=`Bo'sh qolsa, saldo o'tgan oy oxiridan olinadi (${money(C.s0)}). Oy oxiri: <b>${money(C.s1)} so'm</b>.`;
+  {const two=!!C.cards;$('cardBRow').hidden=!two;$('mS0L').textContent=two?'Metan kartasi: oy boshi':'Oy boshidagi saldo';$('mIncL').textContent=two?'Metan kartasi: prixod':'Prixod (kelgan pul)';
+   if(two){$('mS0').placeholder=String(Math.round(C.cards.f.s0));if(ae!=='mS0b'){$('mS0b').value=(mr.s0b!=null&&mr.s0b!=='')?mr.s0b:'';$('mS0b').placeholder=String(Math.round(C.cards.b.s0));}if(ae!=='mIncB')$('mIncB').value=mr.incB??'';
+     $('saldoHint').innerHTML=`Bo'sh qolsa, saldo o'tgan oy oxiridan olinadi. Oy oxiri: metan kartasi <b>${money(C.cards.f.s1)}</b>, benzin kartasi <b>${money(C.cards.b.s1)}</b> so'm.`;}
+   else $('saldoHint').innerHTML=`Bo'sh qolsa, saldo o'tgan oy oxiridan olinadi (${money(C.s0)}). Oy oxiri: <b>${money(C.s1)} so'm</b>.`;}
   const bUsed=C.used.includes('b');
   if(cfg().tank||bUsed){if(ae!=='mT0'&&ae!=='mB0')$('tankMonth').innerHTML=(bUsed?`<div class="f mt"><label for="mB0">Bakdagi benzin — birinchi benzin kuni boshida (l)</label><input id="mB0" inputmode="decimal" value="${esc(mr.b0??'')}" placeholder="${dec(tankStartB(cur.y,cur.m),2,true)}"></div>`:'')+(cfg().tank?`<div class="f mt"><label for="mT0">Oy boshida bakdagi qoldiq (m³)</label><input id="mT0" inputmode="decimal" value="${esc(mr.t0??'')}" placeholder="${dec(tankStart(cur.y,cur.m),2,true)}"></div>${C.tankNeg?'<p class="hint bad">Bak qoldig\'i manfiy chiqyapti — oy boshidagi qoldiqni to\'g\'ri yozing.</p>':''}`:'');}
   else $('tankMonth').innerHTML='';
@@ -2714,7 +2746,8 @@ function monthIssues(C){
   if(gapN&&cfg().persOn!==false)out.push({lv:'i',txt:`Kunlar orasida ${gapN} marta spidometr farqi bor, jami ${money(gapKm)} km hujjatga kirmagan (shaxsiy yurish bo'lsa, normal)`});
   C.fuels.forEach(f=>{if(f.t!=='o'&&(!f.q||!f.pr))out.push({lv:'w',txt:`${uzDate(f.d)}: chekda miqdor yoki narx yo'q`,fuel:f.id});});
   if(C.tankNeg)out.push({lv:'e',txt:'Bak qoldig\'i manfiy — oy boshidagi qoldiqni yozing'});
-  if(C.s1<0)out.push({lv:'w',txt:`Oy oxiridagi saldo manfiy: ${money(C.s1)} so'm — prixodni tekshiring`});
+  if(C.cards){[['f','Metan'],['b','Benzin']].forEach(([k,n])=>{if(C.cards[k].s1<0)out.push({lv:'w',txt:`${n} kartasi oy oxirida manfiy: ${money(C.cards[k].s1)} so'm — ${n.toLowerCase()} kartasi prixodini tekshiring`});});}
+  else if(C.s1<0)out.push({lv:'w',txt:`Oy oxiridagi saldo manfiy: ${money(C.s1)} so'm — prixodni tekshiring`});
   const seen=new Set();return out.filter(o=>{if(seen.has(o.txt))return false;seen.add(o.txt);return true;});
 }
 function renderChecks(C){
@@ -2894,7 +2927,7 @@ function fillAV(doc,y,m,kind){
   if(c.org)replaceInDoc(doc,' ИП ООО BARAKA DORI FARM',[' '+c.org]);
   const H=t=>({t,b:true,...wHw('text')});
   replaceInDoc(doc,'№________________от  01.       .2026 года',['№ ',mr.av?H(String(mr.av)):'________________',' от ',H(avDate(y,m)),' года']);
-  if(c.card)replaceInDoc(doc,'(написать № карты)_____________________________________',['(написать № карты) ',H(c.card)]);
+  if(cardNo(kind))replaceInDoc(doc,'(написать № карты)_____________________________________',['(написать № карты) ',H(cardNo(kind))]);
   if(c.cardHolder)replaceInDoc(doc,'(ФИО) ______________________________________________',['(ФИО) ',H(c.cardHolder)]);
   if(c.director&&c.director!=='Насриев Ф.А.')replaceInDoc(doc,'Насриев Ф.А.',[c.director]);
   if(c.accountant&&c.accountant!=='Галимова М.А.')replaceInDoc(doc,'Галимова М.А.',[c.accountant]);
@@ -3078,19 +3111,20 @@ function personalLine(y,m){const P=personalCost(y,m);return P?`Hujjatga kirmagan
 /* ======================= AVANS REQUEST ======================= */
 function avansRequest(lang){
   const c=cfg(),t=new Date(),y=t.getFullYear(),m=t.getMonth()+1,C=calc(y,m),left=C.rows.filter(r=>r.st==='w'&&r.d>t.getDate()).length;
-  let sum=0,days=0,months=0,p={y,m};for(let i=0;i<3;i++){p=prevYm(p.y,p.m);const T=monthTotals(p.y,p.m,null);if(T.sum>0){sum+=T.sum;days+=T.days;months++;}}
-  const curT=monthTotals(y,m,null);if(!days&&curT.days){sum=curT.sum;days=curT.days;}
-  const perDay=days?sum/days:0,avgMonth=months?sum/months:0,need=perDay*left,ask=Math.max(0,Math.ceil((need-C.s1)/50000)*50000);
+  const ck=C.cards?(isBenz(todayStr())?'b':'f'):'',SK=T=>ck==='b'?T.sumB:ck==='f'?T.sumF:T.sum,bal=ck?C.cards[ck].s1:C.s1,cno=ck?cardNo(ck==='b'?'b':'m'):c.card,fuelUz=ck==='b'?'benzinga':'metanga',fuelRu=ck==='b'?'бензин':'метан';
+  let sum=0,days=0,months=0,p={y,m};for(let i=0;i<3;i++){p=prevYm(p.y,p.m);const T=monthTotals(p.y,p.m,null);if(SK(T)>0){sum+=SK(T);days+=T.days;months++;}}
+  const curT=monthTotals(y,m,null);if(!days&&curT.days){sum=SK(curT);days=curT.days;}
+  const perDay=days?sum/days:0,avgMonth=months?sum/months:0,need=perDay*left,ask=Math.max(0,Math.ceil((need-bal)/50000)*50000);
   const name=c.driverFull||c.driver||'',dir=(c.director||'').trim();
   if(lang==='ru')return[`Здравствуйте${dir?', '+dir:''}!`,'',
-    `На корпоративной карте ${c.card?'№ '+c.card+' ':''}осталось ${money(C.s1)} сум.`,
-    avgMonth?`Средний расход на метан за последние ${months} мес.: ${money(avgMonth)} сум в месяц (${money(perDay)} сум за рабочий день).`:'',
+    `На корпоративной карте${ck?(ck==='b'?' (бензин)':' (метан)'):''} ${cno?'№ '+cno+' ':''}осталось ${money(bal)} сум.`,
+    avgMonth?`Средний расход на ${fuelRu} за последние ${months} мес.: ${money(avgMonth)} сум в месяц (${money(perDay)} сум за рабочий день).`:'',
     `До конца месяца осталось ${left} рабочих дн.${need?`, ориентировочно потребуется ${money(need)} сум.`:''}`,
     ask?`Прошу перечислить аванс в размере ${money(ask)} сум.`:`Остатка хватает до конца месяца. На следующий месяц ориентировочно потребуется ${money(avgMonth||need)} сум.`,
     '',`С уважением, ${name}`,`${c.car||''} ${c.plate||''}`.trim()].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
   return[`Assalomu alaykum${dir?', '+dir:''}!`,'',
-    `Korporativ kartada ${c.card?'(№ '+c.card+') ':''}${money(C.s1)} so'm qoldi.`,
-    avgMonth?`Oxirgi ${months} oyda metanga o'rtacha oyiga ${money(avgMonth)} so'm (ish kuniga ${money(perDay)} so'm) sarflanmoqda.`:'',
+    `Korporativ ${ck?(ck==='b'?'benzin ':'metan '):''}kartada ${cno?'(№ '+cno+') ':''}${money(bal)} so'm qoldi.`,
+    avgMonth?`Oxirgi ${months} oyda ${fuelUz} o'rtacha oyiga ${money(avgMonth)} so'm (ish kuniga ${money(perDay)} so'm) sarflanmoqda.`:'',
     `Oy oxirigacha ${left} ish kuni qoldi${need?`, taxminan ${money(need)} so'm kerak bo'ladi`:''}.`,
     ask?`Iltimos, ${money(ask)} so'm avans o'tkazib bersangiz.`:`Qoldiq oy oxirigacha yetadi. Keyingi oy uchun taxminan ${money(avgMonth||need)} so'm kerak bo'ladi.`,
     '',`Hurmat bilan, ${name}`,`${c.car||''} ${c.plate||''}`.trim()].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
@@ -3178,7 +3212,7 @@ function makeXlsx(){
     r.st==='h'?(c.holHw==='none'?{v:'',s:7}:{v:c.holiday,s:8}):r.st==='w'?{v:r.a||'',s:7}:(r.lbl&&!r.a?{v:DAY_LBL[r.lbl],s:8}:B(r.a||''))]);});
   r1.push([{v:'Итого',s:3},{v:'',s:3},{v:'',s:3},{v:'',s:3},{v:'',s:3},{v:Math.round(C.tKm),s:6},C.mixed?{v:`${dec(C.tot.f.recv,1,true)} м³ + ${dec(C.tot.b.recv,1,true)} л`,s:3}:{v:round(C.tRecv,3),s:C.main==='b'?5:4},C.mixed?{v:`${dec(C.tot.f.rash,1,true)} м³ + ${dec(C.tot.b.rash,1,true)} л`,s:3}:{v:round(C.tRash,2),s:5},{v:'',s:3},{v:'',s:3},{v:'',s:3}]);
   const sh1=sheetXml(r1,[7,8,8,13,13,10,11,10,11,11,24],['A1:K1']);
-  const r2=[[{v:`АВАНСОВЫЙ ОТЧЁТ ${mr.av?'№ '+mr.av+' ':''}от ${avDate(y,m)} года`,s:9}],[{v:`Организация: ${c.org||''}`,s:1}],[{v:`Карта №: ${c.card||''}`,s:1}],[{v:`Ответственный по карте: ${c.cardHolder||''}`,s:1}],[],
+  const r2=[[{v:`АВАНСОВЫЙ ОТЧЁТ ${mr.av?'№ '+mr.av+' ':''}от ${avDate(y,m)} года`,s:9}],[{v:`Организация: ${c.org||''}`,s:1}],[{v:`Карта №: ${cardNo(docFK==='f'?'m':docFK==='b'?'b':'')}`,s:1}],[{v:`Ответственный по карте: ${c.cardHolder||''}`,s:1}],[],
     ['№','Дата','Назначение расхода','Количество','Цена за ед.','Сумма','Чек'].map(v=>({v,s:10}))];
   let tq=0;C.fuels.forEach((f,i)=>{if(f.t!=='o')tq+=f.q||0;r2.push([N0(i+1),B(ruDate(f.d)),{v:fPurpose(f),s:2},N3(f.q),N0(f.pr),N0(f.s),B(c.avChecks!==false?(f.ch||''):'')]);});
   r2.push([{v:'',s:3},{v:'ИТОГО',s:3},{v:'',s:3},{v:round(tq,5),s:4},{v:'',s:3},{v:Math.round(C.spent),s:6},{v:'',s:3}],[],
@@ -3617,7 +3651,11 @@ function renderBento(el){
       <div class="acts"><button class="a1" data-qact="${tr.s==null?'start':'fuel'}">${I(tr.s==null?'sun':'fuel')}${tr.s==null?'Ertalabki km':'Zapravka'}</button><button class="a2" data-qact="finish">${I('camera')}Kunni yakunlash</button></div></div>
     <button class="bt" data-qa="days"><div class="l">${I('list')}${MN_UZ[m-1]}</div><div class="v">${money(A.km)||0}<small> km</small></div>${dTag(A.km,B.km,false)}</button>
     ${fuelTile}
-    <button class="bt" data-qa="docs"><div class="l">${I('card')}Kartada</div><div class="v" style="color:${low&&C.s1<low?'var(--red)':'var(--head)'}">${C.s1>=1e6?dec(C.s1/1e6,2,true)+'<small> mln</small>':money(C.s1)}</div><div class="d eq">bu oy ${A.sum>=1e6?dec(A.sum/1e6,2,true)+' mln':money(A.sum)} so'm</div></button>
+    ${(()=>{const K=cardOf(C),vv=K.s1,two=K.v==='all'&&C.cards;
+      const v=`<div class="v" style="color:${vv<0||(low&&vv<low)?'var(--red)':'var(--head)'}">${Math.abs(vv)>=1e6?dec(vv/1e6,2,true)+'<small> mln</small>':money(vv)}</div>`;
+      const d=two?`<div class="d eq">M ${mln(C.cards.f.s1)} · B ${mln(C.cards.b.s1)}</div>`:`<div class="d eq">bu oy ${mln(K.v==='b'?A.sumB:K.v==='f'?A.sumF:A.sum)} so'm</div>`;
+      return cards2()?`<div class="bt bcard"><div data-qa="docs"><div class="l">${I('card')}${K.v==='f'?'Metan kartasi':K.v==='b'?'Benzin kartasi':'Kartada (jami)'}</div>${v}${d}</div>${cardSeg()}</div>`
+        :`<button class="bt" data-qa="docs"><div class="l">${I('card')}Kartada</div>${v}${d}</button>`;})()}
     <button class="bt" data-qa="fuel"><div class="l">${I('fuel')}${benz?'Benzin':'Metan'} olindi</div><div class="v">${dec(benz?A.qb:A.q,1,true)||0}<small> ${benz?'l':'m³'}</small></div>${benz?dTag(A.qb,B.qb):dTag(A.q,B.q)}</button>
     ${mx?`<div class="bt w2"><div class="bplan"><span class="pi${mx.bad||mx.near?' r':''}">${I('wrench')}</span><div style="flex:1;min-width:0"><b>${esc(mx.m.n)} — ${mx.txt}</b><span>${mx.sub}</span>${mx.kind==='km'?`<div class="bbar"><i class="${mx.bad||mx.near?'r':''}" style="width:${Math.round(mx.pct*100)}%"></i></div>`:''}</div><button class="btn small" style="width:auto" data-mdone="${mx.m.id}">Bajarildi</button></div></div>`
       :`<button class="bt w2" data-goset="secSvc"><div class="bplan"><span class="pi">${I('wrench')}</span><div><b>Texnik xizmat eslatmasi qo'shish</b><span>Moy, filtr, texosmotr muddati shu yerda ko'rinadi</span></div></div></button>`}
@@ -3693,11 +3731,11 @@ function forecast(){
   const dt=new Date(),y=dt.getFullYear(),m=dt.getMonth()+1,n=dim(y,m),td=dt.getDate(),C=calc(y,m),tds=todayStr();
   const f0=new Date();f0.setDate(f0.getDate()-60);const fd=ymdLocal(f0);
   const F=fuelArr().filter(f=>f.d>fd&&f.d<=tds),days=Math.max(1,daysBetween(fd,tds));
-  const FK=fKind(tds),perDay=F.reduce((a,f)=>a+(f.s||0),0)/days,qDay=F.filter(f=>f.t===FK).reduce((a,f)=>a+(f.q||0),0)/days;
+  const FK=fKind(tds),ck=C.cards?(FK==='b'?'b':'f'):'',onK=onCard(ck),perDay=F.filter(onK).reduce((a,f)=>a+(f.s||0),0)/days,qDay=F.filter(f=>f.t===FK).reduce((a,f)=>a+(f.q||0),0)/days;
   const fills=F.filter(f=>f.t===FK&&f.q),avgFill=fills.length?fills.reduce((a,f)=>a+f.q,0)/fills.length:13.5;
-  const left=n-td,extra=perDay*left,qNeed=qDay*left,endBal=C.s1-extra;
-  const cum=[];let acc=0;for(let d=1;d<=td;d++){const ds=`${ymKey(y,m)}-${pad(d)}`;acc+=C.fuels.filter(f=>f.d===ds).reduce((a,f)=>a+(f.s||0),0);cum.push(acc);}
-  return{FK,y,m,n,td,spent:C.spent,total:C.spent+extra,extra,qNeed,fills:qNeed/avgFill,endBal,ok:endBal>=0,cum,enough:F.length>=2};
+  const K=ck?C.cards[ck]:C,left=n-td,extra=perDay*left,qNeed=qDay*left,endBal=K.s1-extra;
+  const cum=[];let acc=0;for(let d=1;d<=td;d++){const ds=`${ymKey(y,m)}-${pad(d)}`;acc+=C.fuels.filter(f=>f.d===ds&&onK(f)).reduce((a,f)=>a+(f.s||0),0);cum.push(acc);}
+  return{FK,ck,y,m,n,td,spent:K.spent,total:K.spent+extra,extra,qNeed,fills:qNeed/avgFill,endBal,ok:endBal>=0,cum,enough:F.length>=2};
 }
 function renderForecast(){
   const F=forecast(),el=$('fcCard');if(!F.enough){el.innerHTML=`<h2>${I('trend')} Oy oxirigacha</h2><p class="hint">Prognoz uchun oxirgi 60 kunda kamida 2 ta zapravka kerak.</p>`;return;}
@@ -3710,10 +3748,10 @@ function renderForecast(){
     <circle cx="${X(F.td)}" cy="${Y(F.spent)}" r="4.5" fill="var(--blue)"/><circle cx="${X(F.n)}" cy="${Y(F.total)}" r="4.5" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
     <text x="${X(F.td)}" y="${H-6}" text-anchor="middle">bugun</text><text x="${W-2}" y="${H-6}" text-anchor="end">${F.n}-${MN_UZ_GEN[F.m-1].slice(0,3)}</text></svg>`;
   el.innerHTML=`<h2>${I('trend')} ${MN_UZ[F.m-1]} oxirigacha</h2><div class="hint">Taxminiy jami xarajat</div><div class="fcv">≈ ${money(F.total)} <small>so'm</small></div>
-    <span class="okpill ${F.ok?'good':'bad'}">${I(F.ok?'check':'alert','sm')}${F.ok?'Kartadagi pul yetadi':'Kartadagi pul yetmaydi'}</span>${svg}
+    <span class="okpill ${F.ok?'good':'bad'}">${I(F.ok?'check':'alert','sm')}${F.ck?cardLbl(F.ck):'Kartadagi pul'}${F.ok?' yetadi':' yetmaydi'}</span>${svg}
     <div class="kv"><span>Yana ketadi</span><b>≈ ${money(F.extra)} so'm</b></div>
     <div class="kv"><span>Yana kerak bo'ladigan ${F.FK==='b'?'benzin':'metan'}</span><b>≈ ${dec(F.qNeed,0,true)} ${F.FK==='b'?'l':'m³'} · ${Math.max(0,Math.round(F.fills))} zapravka</b></div>
-    <div class="kv"><span>Oy oxirida kartada</span><b style="color:${F.ok?'inherit':'var(--red)'}">≈ ${money(F.endBal)} so'm</b></div>
+    <div class="kv"><span>Oy oxirida ${F.ck?cardLbl(F.ck).toLowerCase()+'da':'kartada'}</span><b style="color:${F.ok?'inherit':'var(--red)'}">≈ ${money(F.endBal)} so'm</b></div>
     ${F.ok?'':`<button class="btn mt" data-avreq="uz">${I('note')} Avans so'rash</button>`}<p class="hint mt">Oxirgi 60 kundagi o'rtacha kunlik xarajat bo'yicha hisoblanadi.</p>`;
 }
 /* ======================= YEAR SUMMARY ======================= */
@@ -3816,9 +3854,11 @@ function notifications(){
   if(T&&T.range<60)N.push({id:'tank'+t,lv:'w',ic:'fuel',t:`Ballonda ≈ ${dec(T.remain,1,true)} m³ qoldi`,p:`Yana ≈ ${money(T.range)} km ga yetadi${stationStats()[0]?'. Ko\'p quyadigan joyingiz: '+stationStats()[0].name:''}`,a:[['Zapravka','fuel',1]]});
   maintState().filter(x=>x.near||x.bad).forEach(x=>N.push({id:'mt'+x.m.id+(x.m.lk||x.m.dd),lv:x.bad?'e':'w',ic:'wrench',t:`${x.m.n}: ${x.txt}`,p:x.sub,a:[['Bajarildi','mdone:'+x.m.id,1],['Xizmat yozish','svc']]}));
   const C=calc(dt.getFullYear(),dt.getMonth()+1),low=num(c.lowBal)||0;
-  if(low&&C.s1<low)N.push({id:'bal'+t,lv:'w',ic:'card',t:`Kartada ${money(C.s1)} so'm qoldi`,p:`${money(low)} so'mdan kam — avans so'rash vaqti`,a:[['Avans so\'rash','avreq',1]]});
+  if(C.cards){const k=isBenz(t)?'b':'f',K=C.cards[k];if(low&&K.s1<low)N.push({id:'bal'+k+t,lv:'w',ic:'card',t:`${cardLbl(k)}da ${money(K.s1)} so'm qoldi`,p:`${money(low)} so'mdan kam — avans so'rash vaqti`,a:[['Avans so\'rash','avreq',1]]});
+    if(!C.cards.b.inc&&C.fuels.some(f=>f.t==='b')&&C.cards.b.s0<=0)N.push({id:'incb'+C.ym,lv:'i',ic:'card',t:'Benzin kartasiga tushgan pul (prixod) yozilmagan',p:'Benzin kartasi qoldig\'i to\'g\'ri chiqishi uchun Hujjatlar bo\'limida kiriting',a:[['Kiritish','docs:'+C.ym,1]]});}
+  else if(low&&C.s1<low)N.push({id:'bal'+t,lv:'w',ic:'card',t:`Kartada ${money(C.s1)} so'm qoldi`,p:`${money(low)} so'mdan kam — avans so'rash vaqti`,a:[['Avans so\'rash','avreq',1]]});
   {let pv={y:dt.getFullYear(),m:dt.getMonth()+1},lastInc=0;for(let i=0;i<12&&!lastInc;i++){pv=prevYm(pv.y,pv.m);lastInc=num(monthRec(ymKey(pv.y,pv.m)).inc)||0;}
-   if(!C.inc&&(C.fuels.length||dt.getDate()>=3))N.push({id:'inc'+C.ym,lv:'i',ic:'card',t:'Bu oy kartaga tushgan pul (prixod) yozilmagan',p:lastInc?`Oxirgi marta (${MN_UZ[pv.m-1]}): ${money(lastInc)} so'm. Shu summa tushgan bo'lsa — bir bosishda yozing`:'Saldo to\'g\'ri chiqishi uchun kiriting',a:[...(lastInc?[[`Shu summa: ${money(lastInc)}`,'incprev:'+C.ym+':'+lastInc,1]]:[]),['Boshqa summa','docs:'+C.ym,lastInc?0:1]]});}
+   if(!(C.cards?C.cards.f.inc:C.inc)&&(C.cards?((C.fuels.some(f=>f.t!=='b')||dt.getDate()>=3)&&!(C.cards.f.s0>0&&isBenz(t))):(C.fuels.length||dt.getDate()>=3)))N.push({id:'inc'+C.ym,lv:'i',ic:'card',t:C.cards?'Metan kartasiga tushgan pul (prixod) yozilmagan':'Bu oy kartaga tushgan pul (prixod) yozilmagan',p:lastInc?`Oxirgi marta (${MN_UZ[pv.m-1]}): ${money(lastInc)} so'm. Shu summa tushgan bo'lsa — bir bosishda yozing`:'Saldo to\'g\'ri chiqishi uchun kiriting',a:[...(lastInc?[[`Shu summa: ${money(lastInc)}`,'incprev:'+C.ym+':'+lastInc,1]]:[]),['Boshqa summa','docs:'+C.ym,lastInc?0:1]]});}
   if(!gist.id()&&!(localStorage.getItem(LS_TGT)&&localStorage.getItem(LS_TGC)&&localStorage.getItem(LS_TGAUTO)==='1'))N.push({id:'bk',lv:'w',ic:'cloud',t:'Zaxira yoqilmagan',p:'Ma\'lumotlar faqat shu telefonda. Bulut yoki Telegram zaxirani yoqing',a:[['Sozlash','save',1]]});
   return N.filter(n=>!nSnoozed(n.id));
 }
@@ -3918,7 +3958,7 @@ function openClose(){
   $('clmBody').innerHTML=`
     <div class="prow">${ok(!X.miss.length)}<div class="tx"><b>${X.miss.length?X.miss.length+' ta ish kuni yozilmagan':'Hamma ish kunlari yozilgan'}</b><span>${X.miss.length?X.miss.slice(0,6).map(uzDate).join(', ')+(X.miss.length>6?' …':''):X.C.rows.filter(r=>r.km!=null).length+' kun, '+money(X.C.tKm)+' km'}</span></div>${X.miss.length?`<button class="btn small" style="width:auto" data-day="${X.miss[0]}">Yozish</button>`:''}</div>
     <div class="prow">${ok(!X.err.length)}<div class="tx"><b>${X.err.length?X.err.length+' ta xato':'Xato yo\'q'}${X.warn.length?' · '+X.warn.length+' ogohlantirish':''}</b><span>${X.err[0]?esc(X.err[0].txt):'km, zapravka va saldo tekshirildi'}</span></div></div>
-    <div class="prow">${ok(X.inc||X.mr.s0!=null)}<div class="tx"><b>${X.inc?'Prixod: '+money(X.inc)+' so\'m':'Prixod (kelgan pul) yozilmagan'}</b><span>Saldo: ${money(X.C.s0)} + ${money(X.C.inc)} − ${money(X.C.spent)} = ${money(X.C.s1)} so'm</span></div></div>
+    <div class="prow">${ok(X.inc||X.mr.s0!=null)}<div class="tx"><b>${X.inc?'Prixod: '+money(X.inc)+' so\'m':'Prixod (kelgan pul) yozilmagan'}</b><span>${X.C.cards?`Metan kartasi: ${money(X.C.cards.f.s0)} + ${money(X.C.cards.f.inc)} − ${money(X.C.cards.f.spent)} = ${money(X.C.cards.f.s1)}<br>Benzin kartasi: ${money(X.C.cards.b.s0)} + ${money(X.C.cards.b.inc)} − ${money(X.C.cards.b.spent)} = ${money(X.C.cards.b.s1)} so'm`:`Saldo: ${money(X.C.s0)} + ${money(X.C.inc)} − ${money(X.C.spent)} = ${money(X.C.s1)} so'm`}</span></div></div>
     <div class="prow">${ok(!!X.mr.sent)}<div class="tx"><b>${X.mr.sent?'Yuborilgan: '+fmtDT(X.mr.sent):'Hali yuborilmagan'}</b><span>${X.tg?'Telegram orqali buxgalterga':'Telegram ulanmagan — PDF ulashish oynasi ochiladi'}</span></div></div>
     ${X.err.length?`<p class="hint" style="color:var(--red);margin:10px 0">Avval xatolarni tuzating — Hujjatlar → Tekshiruv.</p>`:''}
     <button class="btn primary mt" id="clmGo"${X.err.length?' disabled':''}>${I('send')} PDF tayyorlash va ${X.tg?'Telegram\'ga yuborish':'ulashish'}</button>
@@ -4158,15 +4198,22 @@ async function gemModels(key){
   return ok.sort((a,b)=>score(a)-score(b));
 }
 const GEM_NOTHINK=new Set();
+/* reading a number needs (almost) no "thinking". Gemini 2.5 switches it off with thinkingBudget:0;
+   Gemini 3.x rejects that (400 invalid argument) and wants thinkingLevel:'minimal' and no temperature. */
+const gemGen3=m=>!/gemini-(1\.|2\.)/i.test(m);
+function gemGenCfg(model,json,bare){const g=json?{responseMimeType:'application/json'}:{};if(bare)return g;
+  if(gemGen3(model)){if(/flash/i.test(model))g.thinkingConfig={thinkingLevel:'minimal'};}
+  else{g.temperature=0;if(/2\.5/.test(model)&&/flash/i.test(model))g.thinkingConfig={thinkingBudget:0};}
+  return g;}
 async function gemCall(key,model,parts,json,noThink){
-  // reading a number needs no "thinking": switching it off makes 2.5-flash answer several seconds faster
-  const think=!noThink&&/flash/i.test(model)&&!/(1\.5|2\.0)/.test(model)&&!GEM_NOTHINK.has(model);
+  const bare=!!noThink||GEM_NOTHINK.has(model);
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000);let r;
   try{r=await fetch(`${GEM}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},signal:ac.signal,
-    body:JSON.stringify({contents:[{parts}],generationConfig:{...(json?{responseMimeType:'application/json'}:{}),temperature:0,...(think?{thinkingConfig:{thinkingBudget:0}}:{})}})});}
+    body:JSON.stringify({contents:[{parts}],generationConfig:gemGenCfg(model,json,bare)})});}
   catch(e){clearTimeout(to);const er=new Error(e.name==='AbortError'?'Gemini 30 soniyada javob bermadi — internet sekin':'Internetga ulanib bo\'lmadi');er.status=e.name==='AbortError'?504:0;throw er;}
   clearTimeout(to);
-  if(!r.ok&&think&&r.status===400){const j0=await r.clone().json().catch(()=>({}));if(/think/i.test(j0.error?.message||'')){GEM_NOTHINK.add(model);return gemCall(key,model,parts,json,true);}}
+  if(!r.ok&&!bare&&r.status===400){const j0=await r.clone().json().catch(()=>({}));const mm=j0.error?.message||'';
+    if(!/API key|API_KEY|model|not found|no longer|deprecated/i.test(mm)){GEM_NOTHINK.add(model);return gemCall(key,model,parts,json,true);}}
   const j=await r.json().catch(()=>({}));
   if(!r.ok){const e=new Error(aiErrText(j.error?.message,r.status));e.status=r.status;e.raw=j.error?.message||'';throw e;}
   const t=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
@@ -4176,7 +4223,9 @@ async function gemCall(key,model,parts,json,noThink){
 const isTransient=e=>[429,500,502,503,504].includes(e&&e.status)||/high demand|overloaded|UNAVAILABLE|try again later|temporarily|Internal error/i.test((e&&(e.raw||e.message))||'');
 /* Gemini: every model has its own free quota. A 429 (limit) is NOT "server busy":
    switch model at once instead of retrying the same one (old retries burned the quota). */
-const GEM_FALLBACK=['gemini-flash-latest','gemini-2.5-flash','gemini-flash-lite-latest','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-3-flash-preview'];
+// Dec 2026: 2.0 shut down, 2.5 closed to new keys, flash-lite-latest rejects old settings. Fastest first.
+const GEM_FALLBACK=['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-flash-latest','gemini-3.8-flash','gemini-3.6-flash','gemini-3-flash-preview','gemini-2.5-flash-lite','gemini-2.5-flash'];
+const GEM_DEAD=/^gemini-(1\.|2\.0|flash-lite-latest$|3\.1-flash-lite-preview$|3-flash-lite)/;
 const LS_GEMBAD='mh_gem_bad';
 const aiNetLike=e=>/ulanib|javob bermadi|band|limit|internet|Load failed|Failed to fetch|network/i.test((e&&e.message)||'');
 function gemBad(){try{return JSON.parse(localStorage.getItem(LS_GEMBAD)||'{}');}catch(e){return{};}}
@@ -4185,7 +4234,8 @@ function quotaInfo(raw){raw=String(raw||'');return{daily:/per ?day|PerDay|RPD|re
 const gemWhy=e=>e.status===429?'limit tugagan':e.status===503||e.status===500||e.status===502?'server band':e.status===504?'javob bermadi':e.status===404?'model yo\'q':e.status===400?'so\'rov qabul qilinmadi':(e.message||'xato');
 async function gemini(parts,json,onlyModel){
   const c=cfg(),key=(localStorage.getItem(LS_AIKEY)||'').trim();if(!key)throw new Error('Gemini kaliti kiritilmagan');
-  const first=onlyModel||(c.aiModel||'').trim()||localStorage.getItem(LS_GEMMODEL)||AI_MODEL_DEF.gemini,bad=gemBad();
+  {const sm=localStorage.getItem(LS_GEMMODEL);if(sm&&GEM_DEAD.test(sm))localStorage.removeItem(LS_GEMMODEL);}
+  const um=(c.aiModel||'').trim(),first=onlyModel||(um&&!GEM_DEAD.test(um)?um:'')||localStorage.getItem(LS_GEMMODEL)||AI_MODEL_DEF.gemini,bad=gemBad();
   let order=onlyModel?[onlyModel]:[...new Set([first,...GEM_FALLBACK])].filter(m=>!(bad[m]>now()));
   if(!order.length)order=[...new Set([first,...GEM_FALLBACK])];
   const errs=[];let listed=false;
@@ -4196,6 +4246,7 @@ async function gemini(parts,json,onlyModel){
         if(e.status===429){const q=quotaInfo(e.raw);gemMarkBad(m,q.daily?6*3600e3:Math.max(60e3,q.wait*1000||60e3));break;}
         if(e.status===503||e.status===500||e.status===502){if(a===0){await sleep(1500);continue;}gemMarkBad(m,3*60e3);break;}
         if(e.status===504)break;
+        if(e.status===400&&!/API key|API_KEY|permission|billing|location|region/i.test(e.raw||'')){gemMarkBad(m,6*3600e3);break;}   // this model refuses the request: try the next one
         if(e.status===0){if(a===0){await sleep(1500);continue;}const er=new Error('Gemini serveriga ulanib bo\'lmadi');er.status=0;throw er;}
         if(e.status===404||(e.status===400&&/model|not found|not supported|no longer|deprecated/i.test(e.raw||''))){
           if(localStorage.getItem(LS_GEMMODEL)===m)localStorage.removeItem(LS_GEMMODEL);gemMarkBad(m,24*3600e3);
@@ -4228,7 +4279,7 @@ async function testAI(){
   const [tg,gg,gm]=await Promise.all([probe('https://api.telegram.org/',{mode:'no-cors'}),probe('https://www.google.com/generate_204',{mode:'no-cors'}),probe(`${GEM}/models?pageSize=1&key=${encodeURIComponent(key)}`,{})]);
   const netTxt=`<b>1. Tarmoq:</b><br>${tg?'✅':'❌'} Internet<br>${gg?'✅':'❌'} Google<br>${gm?'✅':'❌'} Gemini serveri`;
   if(!gm){out.className='hint bad mb';out.innerHTML=netTxt+`<br><br>${!tg&&!gg?'❌ Internet yo\'q.':'❌ Internet bor, lekin <b>Gemini serveriga ulanib bo\'lmayapti</b>. Bu kalit yoki dastur xatosi emas — internet tarmog\'i Gemini\'ni o\'tkazmayapti. Wi-Fi o\'rniga mobil internet bilan (yoki aksincha) qayta tekshiring.'}<br>Shu vaqtgacha rasmlar <b>telefonning o\'zida</b> o\'qiladi (sekinroq, raqamni tekshiring).`;return;}
-  const L=[...new Set([(c.aiModel||'').trim(),...GEM_FALLBACK].filter(Boolean))],res={};
+  const L=[...new Set([(c.aiModel||'').trim(),...GEM_FALLBACK].filter(Boolean))].slice(0,7),res={};
   const draw=()=>{out.innerHTML=netTxt+'<br><br><b>2. Har bir model:</b><br>'+L.map(m=>`${res[m]?res[m]:'⏳'} ${esc(m)}`).join('<br>')+(Object.keys(res).length===L.length?`<br><br>${L.some(m=>res[m].startsWith('✅'))?'✅ Rasm o\'qish ishlaydi — ishlaydigan model o\'zi tanlanadi.':'❌ Hech qaysi model ishlamadi. Sabab yuqorida yozilgan.'}`:'');};
   draw();localStorage.removeItem(LS_GEMBAD);
   for(const m of L){const t0=performance.now();
@@ -4342,6 +4393,7 @@ async function readPhoto(file,tgt){
 function renderSettings(){
   const c=cfg(),ae=document.activeElement;
   document.querySelectorAll('[data-cfg]').forEach(el=>{if(el===ae)return;const v=c[el.dataset.cfg];if(el.type==='checkbox')el.checked=!!v;else el.value=v??'';});
+  {const two=c.cards!=='one';$('c_cardBF').hidden=!two;$('c_cardL').textContent=two?'Metan kartasi raqami':'Korporativ karta raqami';}
   $('c_aiModel').placeholder=AI_MODEL_DEF[c.ocr]||'';
   $('c_persOn').checked=c.persOn!==false;$('c_persInSum').checked=!!c.persInSum;$('c_persInSum').disabled=c.persOn===false;
   const ai=c.ocr==='gemini'||c.ocr==='claude';$('aiKeyBox').hidden=!ai;$('aiModelBox').hidden=!ai;
@@ -4374,7 +4426,7 @@ async function renderSaveStatus(){
 function onCfgChange(el){
   const k=el.dataset.cfg;let v=el.type==='checkbox'?el.checked:el.value.trim();
   if(el.dataset.num)v=num(v)??DEF_CFG[k];
-  D.cfg={...cfg(),[k]:v,u:now()};persist();renderHeader();renderSettings();renderDays();
+  D.cfg={...cfg(),[k]:v,u:now()};persist();renderHeader();renderSettings();renderDays();if(k==='cards'){renderHome();renderFuel();}
 }
 function setCfg(patch){D.cfg={...cfg(),...patch,u:now()};persist();renderAll();}
 function setMaint(list){D.cfg={...cfg(),maint:list,u:now()};persist();renderSettings();renderDays();}
@@ -4409,6 +4461,7 @@ function renderThemes(){const p=themePref();$('themeList').innerHTML=Object.entr
 function wire(){
   document.addEventListener('click',e=>{
     const T=s=>e.target.closest(s);let b;
+    if(b=T('[data-cardv]')){D.cfg={...cfg(),cardView:b.dataset.cardv,u:now()};persist();bentoAnim=false;renderHome();renderFuel();if(curTab==='docs')renderDocs();return;}
     if(b=T('[data-day]'))return openDay(b.dataset.day);
     if(b=T('[data-fuel]'))return openFuel(b.dataset.fuel);
     if(b=T('[data-goto]'))return showTab(b.dataset.goto);
@@ -4448,7 +4501,7 @@ function wire(){
     if(b=T('#fab')){return curTab==='fuel'?openFuel(null,todayStr()):openDay(calSel&&calSel.startsWith(ymKey(cur.y,cur.m))?calSel:todayStr());}
     if(b=T('[data-qact]')){const q=b.dataset.qact,t=todayStr();
       if(q==='start'){openDay(t);return startPhoto('s');}if(q==='finish')return openWizard();if(q==='fuel')return openFuel(null,t);if(q==='map')return openMap();if(q==='year')return openYear();}
-    if(b=T('[data-layout]')){setCfg({layout:b.dataset.layout});return toast('Bosh sahifa: '+LAYOUT_NAMES[b.dataset.layout]);}
+    if(b=T('button[data-layout]')){setCfg({layout:b.dataset.layout});return toast('Bosh sahifa: '+LAYOUT_NAMES[b.dataset.layout]);}
     if(b=T('[data-mtype]'))return setMapType(b.dataset.mtype);
     if(b=T('[data-routeto]')){const v=b.dataset.routeto.split(',');if(!$('mapSheet').classList.contains('open'))openMap();return routeFromMe(+v[0],+v[1],v.slice(2).join(','));}
     if(b=T('#mpRouteClear')){mapRoute=null;routeTo=null;$('mpRoute').innerHTML='';return drawExtras();}
@@ -4546,8 +4599,8 @@ function wire(){
   $('fsSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;fsT=b.dataset.t;fsSegR();};
   $('fsSum').oninput=()=>fsRecalc('sum');$('fsPrice').oninput=()=>fsRecalc('price');$('fsQty').oninput=()=>fsRecalc('qty');
   $('fsSave').onclick=fsSave;$('fsDel').onclick=fsDel;
-  const mf={mPl:'pl',mAv:'av',mAvDate:'avDate',mS0:'s0',mInc:'inc'};
-  for(const id in mf)$(id).onchange=()=>{let v=$(id).value.trim();if(id==='mS0'||id==='mInc')v=v===''?null:num(v);setMonth(ymKey(cur.y,cur.m),{[mf[id]]:v});renderDocs();renderFuel();};
+  const mf={mPl:'pl',mAv:'av',mAvDate:'avDate',mS0:'s0',mInc:'inc',mS0b:'s0b',mIncB:'incB'};
+  for(const id in mf)$(id).onchange=()=>{let v=$(id).value.trim();if(/^m(S0|Inc)/.test(id))v=v===''?null:num(v);setMonth(ymKey(cur.y,cur.m),{[mf[id]]:v});renderDocs();renderFuel();};
   $('tankMonth').addEventListener('change',e=>{const id=e.target.id;if(id==='mT0'||id==='mB0'){const v=e.target.value.trim();setMonth(ymKey(cur.y,cur.m),{[id==='mT0'?'t0':'b0']:v===''?null:num(v)});e.target.blur();renderDocs();}});
   $('docSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;docView=b.dataset.doc;renderDocs();};
   $('yearCard').addEventListener('click',e=>{if(e.target.id==='yearCsv')yearCSV();});
